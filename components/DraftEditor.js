@@ -2,7 +2,8 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const ENGINES = [['chatgpt', 'ChatGPT'], ['gemini', 'Gemini'], ['perplexity', 'Perplexity'], ['aio', 'Google AI Overviews']];
+const ENGINES = [['chatgpt', 'ChatGPT'], ['gemini', 'Gemini'], ['aio', 'Google AI Overviews']];
+const ENGINE_IDS = ENGINES.map((e) => e[0]);
 const lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 
 export default function DraftEditor({ audit, cost, cap }) {
@@ -13,7 +14,10 @@ export default function DraftEditor({ audit, cost, cap }) {
   const [comps, setComps] = useState((audit.competitors || []).map((c) => `${c.name} | ${c.domain || ''}`).join('\n'));
   const [questions, setQuestions] = useState((audit.questions || []).map((q) => q.text).join('\n'));
   const [keywords, setKeywords] = useState((audit.keywords || []).join('\n'));
-  const [engines, setEngines] = useState(audit.engines || ENGINES.map((e) => e[0]));
+  const [engines, setEngines] = useState(() => {
+    const filtered = (audit.engines || ENGINE_IDS).filter((e) => ENGINE_IDS.includes(e));
+    return filtered.length ? filtered : ENGINE_IDS;
+  });
   const [samples, setSamples] = useState(audit.samples || 2);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');

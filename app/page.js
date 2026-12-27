@@ -26,7 +26,7 @@ export default async function Home() {
       <Header />
       <main>
         <h1>AEO Snapshot</h1>
-        <p className="muted">Enter a company website. The app drafts the buyer questions, asks ChatGPT, Gemini, Perplexity and Google, and writes a report on where the company stands and what to fix.</p>
+        <p className="muted">Enter a company website. The app drafts the buyer questions, asks ChatGPT, Gemini and Google AI Overviews, and writes a report on where the company stands and what to fix.</p>
         {missing.length ? <p className="card error">Settings missing on the server: {missing.join(', ')}. See the README.</p> : null}
         {dbError ? <p className="card error">Database error: {dbError}</p> : null}
         <NewAuditForm />

@@ -1,7 +1,7 @@
 # AEO Snapshot
 
 A small standalone web app: enter a company's website and get a report on how visible it is in AI answers
-(ChatGPT, Gemini, Perplexity and Google AI Overviews), who wins the questions it loses, which pages the
+(ChatGPT, Gemini and Google AI Overviews), who wins the questions it loses, which pages the
 assistants cite instead, and a ranked list of what to fix.
 
 It runs on its own: a Next.js app on Vercel, a Supabase Postgres database, and a once-a-minute scheduler in
@@ -14,8 +14,8 @@ Supabase. No other service or person needs to be online.
    runs site checks (AI crawlers in `robots.txt`, `llms.txt`, sitemap, schema markup), and asks Gemini to draft
    the brand name, five competitors, about 40 buyer questions and 20 Google searches.
 3. **You check the draft.** Edit the name, competitors, questions and searches. The page shows the estimated cost.
-4. **Run (10 to 30 minutes).** Each question goes to ChatGPT and Gemini (1 to 3 answers each, your choice) and to
-   Perplexity (one answer: its API with web search), and each search is run on Google with AI Overviews.
+4. **Run (10 to 30 minutes).** Each question goes to ChatGPT and Gemini (1 to 3 answers each, your choice),
+   and each search is run on Google with AI Overviews. (Perplexity is currently disabled in `lib/config.js`.)
    The answers come from the treg capture service, the same endpoints the AI Accountant dashboard uses.
 5. **Report.** Named and linked rates per assistant with likely ranges, share of voice against competitors, a
    per-question table, the most-cited outside pages checked for the brand's name (listing and outreach targets),
@@ -58,8 +58,8 @@ has the app open. (Without it, audits still progress while someone keeps the pro
 ## Costs
 
 - **Answer capture:** the estimate uses these per-answer rates, from the AI Accountant dashboard's records:
-  ChatGPT $0.002, Gemini $0.0024, Perplexity $0.00586, Google $0.002 (set `COST_*` to change them). A default
-  audit (40 questions, 20 searches, 2 answers each) is about **$0.67**. Confirm the real figure against treg's
+  ChatGPT $0.002, Gemini $0.0024, Google $0.002 (set `COST_*` to change them). A default
+  audit (40 questions, 20 searches, 2 answers each) is about **$0.43**. Confirm the real figure against treg's
   billing after the first audit and adjust the rates.
 - **Gemini:** two calls per audit (the draft and the action plan), using `gemini-3.5-flash` with automatic fallback
   to `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` if a model hits a temporary spike or quota error.

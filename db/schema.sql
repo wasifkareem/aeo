@@ -16,7 +16,7 @@ create table if not exists snap.audits (
   competitors  jsonb not null default '[]'::jsonb,   -- [{name, domain}]
   questions    jsonb not null default '[]'::jsonb,   -- [{text, group}]
   keywords     jsonb not null default '[]'::jsonb,   -- ["search", ...]
-  engines      jsonb not null default '["chatgpt","gemini","perplexity","aio"]'::jsonb,
+  engines      jsonb not null default '["chatgpt","gemini","aio"]'::jsonb,
   samples      int  not null default 2,
   site         jsonb not null default '{}'::jsonb,   -- site checks taken when the draft was made
   report       jsonb,
