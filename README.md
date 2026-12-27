@@ -11,7 +11,7 @@ Supabase. No other service or person needs to be online.
 
 1. **New audit.** You enter the website, the buyers' country and, if you like, the main competitors.
 2. **Draft (about a minute).** The app reads the home page and up to six key pages (pricing, product, about…),
-   runs site checks (AI crawlers in `robots.txt`, `llms.txt`, sitemap, schema markup), and asks Claude to draft
+   runs site checks (AI crawlers in `robots.txt`, `llms.txt`, sitemap, schema markup), and asks Gemini to draft
    the brand name, five competitors, about 40 buyer questions and 20 Google searches.
 3. **You check the draft.** Edit the name, competitors, questions and searches. The page shows the estimated cost.
 4. **Run (10 to 30 minutes).** Each question goes to ChatGPT and Gemini (1 to 3 answers each, your choice) and to
@@ -19,12 +19,12 @@ Supabase. No other service or person needs to be online.
    The answers come from the treg capture service, the same endpoints the AI Accountant dashboard uses.
 5. **Report.** Named and linked rates per assistant with likely ranges, share of voice against competitors, a
    per-question table, the most-cited outside pages checked for the brand's name (listing and outreach targets),
-   the brand's own pages that get cited, Google searches, site checks, and a top-10 action plan written by Claude
+   the brand's own pages that get cited, Google searches, site checks, and a top-10 action plan written by Gemini
    from those findings only. Save as PDF from the browser, or copy a read-only share link.
 
 ## Setup (once, about 20 minutes)
 
-You need: a GitHub account with this repository, a Vercel account, a Supabase account, a treg key and a Claude API key.
+You need: a GitHub account with this repository, a Vercel account, a Supabase account, a treg key and a Gemini API key.
 
 ### 1. Database (Supabase)
 1. Create a **new** Supabase project, so client audits are kept apart from any other data.
@@ -42,9 +42,9 @@ You need: a GitHub account with this repository, a Vercel account, a Supabase ac
 | `APP_PASSWORD` | the password for the app's sign-in page |
 | `WORKER_SECRET` | any long random string; the scheduler sends it |
 | `TREG_TOKEN` | the treg team key used for answer capture |
-| `ANTHROPIC_API_KEY` | a Claude API key (console.anthropic.com → API keys) |
+| `GEMINI_API_KEY` | a Gemini API key (aistudio.google.com → Get API key) |
 | `MONTHLY_CAP_USD` | optional, default 25: the app stops starting new captures past this monthly spend |
-| `ANTHROPIC_MODEL` | optional, default `claude-opus-5-6` |
+| `GEMINI_MODEL` | optional, default `gemini-3.5-flash` (falls back to `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`) |
 
 3. Deploy. Open the app, sign in with `APP_PASSWORD`. The home page lists any missing setting by name.
 
@@ -61,9 +61,8 @@ has the app open. (Without it, audits still progress while someone keeps the pro
   ChatGPT $0.002, Gemini $0.0024, Perplexity $0.00586, Google $0.002 (set `COST_*` to change them). A default
   audit (40 questions, 20 searches, 2 answers each) is about **$0.67**. Confirm the real figure against treg's
   billing after the first audit and adjust the rates.
-- **Claude:** two calls per audit (the draft and the action plan), a few cents each on Claude Opus 5.6.
-  Claude Opus 5.6 requires 30-day data retention on the Anthropic account. Server-side fallbacks are on: if the
-  model declines a request, the API re-runs it on a fallback model in the same call.
+- **Gemini:** two calls per audit (the draft and the action plan), using `gemini-3.5-flash` with automatic fallback
+  to `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` if a model hits a temporary spike or quota error.
 - **Hosting:** Vercel and Supabase free tiers are enough at low volume. Functions here run up to 300 seconds;
   check that your Vercel plan allows that (Gemini captures can take up to 3 minutes each).
 
@@ -85,7 +84,7 @@ The monthly cap counts captured answers. When an audit would pass it, the app re
 | Path | What it does |
 |---|---|
 | `lib/site.js` | reads the website and runs the site checks |
-| `lib/llm.js` | Claude calls: draft the audit, write the action plan (structured output) |
+| `lib/llm.js` | Gemini calls: draft the audit, write the action plan (structured output) |
 | `lib/capture.js` | treg calls for the four assistants and parsing of answers and sources |
 | `lib/jobs.js` | the capture queue, retries, spending cap, and starting the report |
 | `lib/analyze.js` | turns answers into scores, gaps and the report |

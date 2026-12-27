@@ -158,7 +158,7 @@ export default function Report({ r }) {
         {r.captures.ok} answers collected ({r.captures.failed} failed) on {date}: each question asked {r.samples} time(s) in ChatGPT and Gemini, once in Perplexity
         (its API with web search), and each search run on Google with AI Overviews. A single snapshot is noisy, so rates show a likely range.
         "Named" means the answer mentions {r.brand?.name}; "linked" means it cites a page on {r.domain}. Capture cost about ${r.captures.costUsd}.
-        Action plan written by {String(r.planSource || '').startsWith('claude') ? 'Claude from the findings above' : r.planSource}.
+        Action plan written by {String(r.planSource || '').startsWith('gemini') ? 'Gemini from the findings above' : String(r.planSource || '').startsWith('claude') ? 'Claude from the findings above' : r.planSource}.
       </p>
     </article>
   );
