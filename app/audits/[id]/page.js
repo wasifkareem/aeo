@@ -21,7 +21,7 @@ export default async function AuditPage({ params }) {
         {a.status === 'draft' ? (
           <DraftEditor audit={JSON.parse(JSON.stringify(a))} cost={config.cost} cap={config.monthlyCapUsd} />
         ) : a.status === 'capturing' || a.status === 'analysing' ? (
-          <Progress id={a.id} name={a.brand?.name || a.domain} />
+          <Progress id={a.id} name={a.brand?.name || a.domain} domain={a.domain} logo={a.site?.logo} />
         ) : (
           <>
             <ReportTools id={a.id} shareToken={a.share_token} />

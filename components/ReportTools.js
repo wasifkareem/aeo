@@ -5,21 +5,48 @@ import { useRouter } from 'next/navigation';
 export default function ReportTools({ id, shareToken }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [msg, setMsg] = useState('');
-  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/r/${shareToken}` : `/r/${shareToken}`;
+
+  async function copyShare() {
+    const shareUrl = `${window.location.origin}/r/${shareToken}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setMsg('Share link copied');
+      setTimeout(() => { setCopied(false); setMsg(''); }, 2800);
+    } catch {
+      setMsg(shareUrl);
+    }
+  }
+
   async function rebuild() {
-    setBusy(true); setMsg('');
-    const res = await fetch(`/api/audits/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'rebuild' }) });
+    setBusy(true);
+    setMsg('');
+    const res = await fetch(`/api/audits/${id}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'rebuild' }),
+    });
     const j = await res.json().catch(() => ({}));
     setBusy(false);
-    if (!res.ok) setMsg(j.error || 'Could not rebuild'); else router.refresh();
+    if (!res.ok) setMsg(j.error || 'Could not rebuild');
+    else router.refresh();
   }
+
   return (
-    <div className="row noprint" style={{ marginBottom: 14 }}>
-      <button className="secondary" onClick={() => window.print()}>Save as PDF</button>
-      <button className="secondary" onClick={() => { navigator.clipboard?.writeText(shareUrl); setMsg('Share link copied. Anyone with it can read this report.'); }}>Copy share link</button>
-      <button className="secondary" disabled={busy} onClick={rebuild}>{busy ? 'Rebuilding…' : 'Rebuild report'}</button>
-      {msg ? <span className="small muted">{msg}</span> : null}
+    <div className="report-toolbar noprint">
+      <a href="/" className="button ghost sm">← All audits</a>
+      <div className="row-tight">
+        {msg ? <span className="xs" style={{ color: copied ? 'var(--good)' : 'var(--ink-2)', fontWeight: 550, marginRight: 6 }}>{msg}</span> : null}
+        <button className="secondary sm" onClick={copyShare}>
+          {copied ? '✓ Copied link' : 'Share link'}
+        </button>
+        <button className="secondary sm" onClick={() => window.print()}>Save as PDF</button>
+        <button className="secondary sm" disabled={busy} onClick={rebuild}>
+          {busy ? 'Rebuilding…' : 'Rebuild'}
+        </button>
+      </div>
     </div>
   );
 }
