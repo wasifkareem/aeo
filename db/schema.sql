@@ -61,20 +61,26 @@ create or replace view snap.month_spend as
 revoke all on schema snap from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- Scheduler: call the app's worker once a minute, so captures run with nobody online.
+-- Scheduler: check every 5 minutes, and ONLY call the app's worker when claimable jobs exist.
+-- Keeps Vercel Fluid Compute usage at ~0 GB-Hrs when idle.
 -- Run this AFTER the app is deployed. Replace the two placeholders first.
 --
 -- create extension if not exists pg_cron;
 -- create extension if not exists pg_net;
--- select cron.schedule('aeo-snapshot-worker', '* * * * *', $$
+-- select cron.schedule('aeo-snapshot-worker', '*/5 * * * *', $$
 --   select net.http_post(
 --     url := 'https://YOUR-APP.vercel.app/api/worker',
 --     headers := jsonb_build_object('x-worker-secret', 'YOUR_WORKER_SECRET'),
 --     timeout_milliseconds := 1000
+--   )
+--   where exists (
+--     select 1 from snap.jobs
+--     where ((status = 'pending') or (status = 'submitted' and next_poll_at <= now()))
+--       and (locked_until is null or locked_until < now())
 --   );
 -- $$);
 -- To stop it: select cron.unschedule('aeo-snapshot-worker');
 
--- Throttle for worker runs started from the progress page (the scheduler is not throttled).
+-- Throttle and single-worker lease for background worker runs.
 create table if not exists snap.state (key text primary key, at timestamptz not null default 'epoch');
-insert into snap.state (key) values ('tick') on conflict do nothing;
+insert into snap.state (key) values ('tick'), ('worker_lock') on conflict do nothing;
